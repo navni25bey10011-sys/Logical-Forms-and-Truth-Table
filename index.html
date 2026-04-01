@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>Logical Forms + Full Truth Table</title>
+
+    <style>
+        body {
+            font-family: Arial;
+            text-align: center;
+            padding: 40px;
+            background: linear-gradient(to right, #667eea, #764ba2);
+            color: white;
+        }
+
+        .container {
+            background: white;
+            color: black;
+            padding: 30px;
+            border-radius: 15px;
+            width: 75%;
+            margin: auto;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+        }
+
+        input {
+            padding: 12px;
+            width: 70%;
+            border-radius: 10px;
+            border: none;
+            margin-top: 10px;
+        }
+
+        button {
+            padding: 12px 20px;
+            margin: 15px;
+            border-radius: 10px;
+            border: none;
+            background: #667eea;
+            color: white;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #5a67d8;
+        }
+
+        #result {
+            margin-top: 20px;
+            text-align: left;
+        }
+
+        table {
+            margin-top: 20px;
+            border-collapse: collapse;
+            width: 100%;
+        }
+
+        table, th, td {
+            border: 1px solid black;
+            padding: 10px;
+            text-align: center;
+        }
+
+        th {
+            background: #667eea;
+            color: white;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>Logical Forms + Full Truth Table</h1>
+
+    <p>Try: If..., When..., implies, only if, ... if ...</p>
+
+    <input type="text" id="sentence" placeholder="Enter statement">
+
+    <br>
+
+    <button onclick="generateAll()">Generate</button>
+
+    <div id="result"></div>
+
+</div>
+
+<script>
+
+function generateAll() {
+
+    let input = document.getElementById("sentence").value.toLowerCase().trim();
+
+    let P = "", Q = "";
+
+    // 🔹 Format detection
+    if (input.includes("if") && input.includes("then")) {
+        let parts = input.split("then");
+        P = parts[0].replace("if", "").trim();
+        Q = parts[1].trim();
+    }
+    else if (input.includes("when") && input.includes("then")) {
+        let parts = input.split("then");
+        P = parts[0].replace("when", "").trim();
+        Q = parts[1].trim();
+    }
+    else if (input.includes("implies")) {
+        let parts = input.split("implies");
+        P = parts[0].trim();
+        Q = parts[1].trim();
+    }
+    else if (input.includes("only if")) {
+        let parts = input.split("only if");
+        P = parts[0].trim();
+        Q = parts[1].trim();
+    }
+    else if (input.includes(" if ")) {
+        let parts = input.split(" if ");
+        Q = parts[0].trim();
+        P = parts[1].trim();
+    }
+    else {
+        alert("Unsupported format!");
+        return;
+    }
+
+    // 🔹 Negation
+    function negate(s) {
+        if (s.includes(" is ")) return s.replace(" is ", " is not ");
+        if (s.includes(" are ")) return s.replace(" are ", " are not ");
+        if (s.includes(" can ")) return s.replace(" can ", " cannot ");
+        if (s.includes(" will ")) return s.replace(" will ", " will not ");
+        return "not " + s;
+    }
+
+    // 🔹 Logical forms
+    let original = `If ${P} then ${Q}`;
+    let converse = `If ${Q} then ${P}`;
+    let inverse = `If ${negate(P)} then ${negate(Q)}`;
+    let contrapositive = `If ${negate(Q)} then ${negate(P)}`;
+
+    // 🔹 Truth values
+    let rows = [
+        {P:true, Q:true},
+        {P:true, Q:false},
+        {P:false, Q:true},
+        {P:false, Q:false}
+    ];
+
+    let table = `
+        <table>
+            <tr>
+                <th>P</th>
+                <th>Q</th>
+                <th>P → Q</th>
+                <th>Q → P</th>
+                <th>¬P → ¬Q</th>
+                <th>¬Q → ¬P</th>
+            </tr>
+    `;
+
+    rows.forEach(r => {
+        let p = r.P;
+        let q = r.Q;
+
+        let originalVal = (!p || q);
+        let converseVal = (!q || p);
+        let inverseVal = (p || !q);
+        let contraVal = (q || !p);
+
+        table += `
+            <tr>
+                <td>${p ? "T" : "F"}</td>
+                <td>${q ? "T" : "F"}</td>
+                <td>${originalVal ? "T" : "F"}</td>
+                <td>${converseVal ? "T" : "F"}</td>
+                <td>${inverseVal ? "T" : "F"}</td>
+                <td>${contraVal ? "T" : "F"}</td>
+            </tr>
+        `;
+    });
+
+    table += "</table>";
+
+    // 🔹 Display
+    document.getElementById("result").innerHTML = `
+        <h3>Logical Forms</h3>
+        <p><b>Original:</b> ${original}</p>
+        <p><b>Converse:</b> ${converse}</p>
+        <p><b>Inverse:</b> ${inverse}</p>
+        <p><b>Contrapositive:</b> ${contrapositive}</p>
+
+        <h3>Truth Table</h3>
+        ${table}
+    `;
+}
+
+</script>
+
+</body>
+</html>
